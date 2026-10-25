@@ -1,6 +1,6 @@
 # MAGIC.md — setup.feature-monit
 
-Maintainer notes for the shared monit project. Every package here that monitors anything requires it (`setup.feature-mdci`, `setup.machine-l6route-minimal`), so a behaviour change here reaches all of them. Users read `README.md`.
+Maintainer notes for the shared monit project. Every package here that monitors anything requires it (`setup.machine-mdci`, `setup.machine-l6route-minimal`), so a behaviour change here reaches all of them. Users read `README.md`.
 
 ## The monit cycle is 15 seconds, and nothing here overrides it
 
@@ -40,4 +40,4 @@ Maintainer notes for the shared monit project. Every package here that monitors 
 
 - `common-monit.install.txt:29-32` syncs `data/monit/scripts/` into `/usr/local/etc/mdci-monit-scripts/` with `--delete`. A script placed there by hand is removed on the next deploy.
 - `data/monit` is collected with `*`, so the directory holds the scripts of this project and of every dependent project that ships `data/monit/scripts/`.
-- `setup.feature-mdci` and `setup.machine-l6route-minimal` each ship a different `data/monit/scripts/slackServiceAlert.sh`. Both land on the same path.
+- `setup.machine-mdci` and `setup.machine-l6route-minimal` each ship a different `data/monit/scripts/slackServiceAlert.sh`. Both land on the same path.
