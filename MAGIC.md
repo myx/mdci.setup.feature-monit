@@ -10,7 +10,7 @@ Maintainer notes for the shared monit project. Every package here that monitors 
 
 ## `repeat every <n> cycles` semantics are unestablished
 
-- Not settled. Two readings are possible for a level condition: that it fires once on transition, or once per cycle while it holds. The rule files here do not decide between them.
+- Not settled. Two readings are possible for a level condition — that it fires once on transition, or once per cycle while it holds — and the rule files here do not decide between them.
 - Anything written here that depends on which reading is correct must say so. It has not been measured against a running monit.
 
 ## `chown`/`chmod` on the `monitrc*` glob is not an abort site
@@ -18,7 +18,7 @@ Maintainer notes for the shared monit project. Every package here that monitors 
 `common-monit.install.txt:25-26` runs `chown root:wheel /usr/local/etc/monitrc*` and `chmod 400` on the same glob. A glob that matches nothing makes both fail. It is safe, and the reason is upstream.
 
 - `myx.common install/monit` is line 4 of the same fragment. Its FreeBSD implementation — `os-myx.common/host/tarball/share/myx.common/bin/install/monit.FreeBSD` — **unconditionally writes `/usr/local/etc/monitrc` and `touch`es `/usr/local/etc/monitrc-custom.conf`**, at its own lines 15 and 26, under its own `set -e`. The only `||` in it is the two `type … ||` loader guards above line 13.
-- So by the time line 25 runs, either that call succeeded and the glob matches at least two files. Or it failed, and the fragment already stopped under the generator's `( set -e ; eval … )` wrapper. **There is no path on which line 25 runs against an empty glob.** The `find … | xargs cp` at line 24 is not what makes it safe.
+- So by the time line 25 runs, either that call succeeded and the glob matches at least two files, or it failed and the fragment already stopped under the generator's `( set -e ; eval … )` wrapper. **There is no path on which line 25 runs against an empty glob.** The `find … | xargs cp` at line 24 is not what makes it safe.
 - No change is needed. The disproof lives in a different repository, which is why it is written here.
 
 ## `monit` and `rsync` come from `OS_PACKAGES`
@@ -29,7 +29,7 @@ Maintainer notes for the shared monit project. Every package here that monitors 
 ## `monit-wrapper.sh` returns the wrapped command's status
 
 - It ends `exit "$( { { "$@" 2>&1 ; printf '%s\n' "$?" >&3 ; } | logger -t "$SCRIPT" >&2 ; } 3>&1 )"`. The command's exit status is written to fd 3, which the outer brace group's `3>&1` points at the command substitution's capture. `logger`'s own stdout goes to stderr so it cannot enter that capture.
-- Three edits look like tidying and are not. Flattening the two brace groups removes the scope the `3>&1` applies to, so nothing is captured. Moving or removing the `3>&1` points fd 3 elsewhere. Dropping `>&2` from `logger` lets logger's output into the capture. The plain form `"$@" | logger` then `exit $?` returns logger's status, which is almost always 0.
+- Three edits look like tidying and are not: flattening the two brace groups removes the scope the `3>&1` applies to, so nothing is captured; moving or removing the `3>&1` points fd 3 elsewhere; dropping `>&2` from `logger` lets logger's output into the capture. The plain form `"$@" | logger` then `exit $?` returns logger's status, which is almost always 0.
 - `PIPESTATUS` and `pipefail` are not available: the file is `#!/bin/sh`.
 - **Check it by property, not by text.** Run three subjects exiting 0, 1 and 75 through the file under `/bin/sh` and `dash`, and require 0, 1, 75.
 - Two behaviours left as they are: with no arguments the tag is empty (`logger -t ""`), and `$1` serves as both the tag and the command.
