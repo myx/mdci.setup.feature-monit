@@ -41,3 +41,15 @@ Maintainer notes for the shared monit project. Every package here that monitors 
 - `common-monit.install.txt:29-32` syncs `data/monit/scripts/` into `/usr/local/etc/mdci-monit-scripts/` with `--delete`. A script placed there by hand is removed on the next deploy.
 - `data/monit` is collected with `*`, so the directory holds the scripts of this project and of every dependent project that ships `data/monit/scripts/`.
 - `setup.machine-mdci` and `setup.machine-l6route-minimal` each ship a different `data/monit/scripts/slackServiceAlert.sh`. Both land on the same path.
+
+## Monit does not supervise itself, so a cron entry does
+
+- `data/cron.d/monit-watchdog` runs every minute and starts monit when `service monit status` fails. It reaches the host through the OS floor's `**` sync of `data/cron.d`: `/usr/local/etc/cron.d` on FreeBSD, `/etc/cron.d` on Ubuntu.
+- A dead monit leaves every `check process` unwatched with no alert until this entry restarts it.
+- The entry uses `/usr/sbin/service`, which exists on both floors.
+
+## The alert script ships here once
+
+- `data/monit/scripts/slackServiceAlert.sh` is the one alert script every `monitrc-*.conf` calls as `/usr/local/etc/mdci-monit-scripts/slackServiceAlert.sh <service>`. No machine package carries its own copy.
+- The scripts of every package merge into one folder, and the install fragment syncs it with `--delete`. A second copy of the same name in another package would override this one silently.
+- A machine package that adds `data/monit/monitrc-<name>.conf` needs nothing else for alerts: it requires `standard/setup.feature-monit` and calls this script.

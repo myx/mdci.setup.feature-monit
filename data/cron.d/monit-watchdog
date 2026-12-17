@@ -1,0 +1,1 @@
+* * * * * root /usr/sbin/service monit status >/dev/null 2>&1 || /usr/sbin/service monit start >/dev/null 2>&1

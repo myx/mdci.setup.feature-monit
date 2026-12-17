@@ -2,6 +2,7 @@
 
 # enables daemon, includes configs from /usr/local/etc/monitrc-*
 myx.common install/monit
+sysrc monit_oomprotect="YES"
 
 
 cat > /usr/local/etc/.mdci-monit-env <<- EOF
@@ -28,7 +29,8 @@ if [ -d "${MONIT_PATH}" ]; then
 		echo "contracts:monit: 🔁 syncing files..." >&2
 		mkdir -p /usr/local/etc/mdci-monit-scripts
 		rsync -rltOoDi --delete --exclude=README.md "${MONIT_SCRIPTS_PATH}/" "/usr/local/etc/mdci-monit-scripts/"
-		chown root:wheel /usr/local/etc/mdci-monit-scripts/*
+		chown root:wheel /usr/local/etc/mdci-monit-scripts /usr/local/etc/mdci-monit-scripts/*
+		chmod 755 /usr/local/etc/mdci-monit-scripts
 		chmod 500 /usr/local/etc/mdci-monit-scripts/*
 	fi
 fi
