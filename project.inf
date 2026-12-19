@@ -1,5 +1,6 @@
 Name: setup.feature-monit
 Requires: \
+	standard/setup.feature-myx.common \
 	
 
 Provides: \
